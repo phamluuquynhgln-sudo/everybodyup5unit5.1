@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Unit 5 — Busy Students | Listening &amp; Speaking Game</title>
+<style>
+:root{
+  --bg1:#1b1b3a; --bg2:#2d1b52; --bg3:#0f2942;
+  --card:#ffffff; --ink:#1c2340; --muted:#6b7391;
+  --accent:#ff8a3d; --accent2:#ffc93c;
+  --good:#22c58b; --bad:#ff5d73; --blue:#4d8bff; --purple:#9b6bff;
+  --shadow:0 8px 0 rgba(0,0,0,.18);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+body{
+  font-family:'Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
+  background:linear-gradient(160deg,var(--bg1),var(--bg2) 45%,var(--bg3));
+  background-attachment:fixed;color:var(--ink);
+  overflow-x:hidden;overscroll-behavior:none;
+}
+#app{max-width:640px;margin:0 auto;padding:8px 12px 90px;min-height:100vh}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:8px;
+  padding:8px 0;backdrop-filter:blur(6px);
+}
+.tbtn{
+  border:none;border-radius:14px;padding:10px 12px;font-size:18px;font-weight:800;
+  background:rgba(255,255,255,.16);color:#fff;cursor:pointer;line-height:1;
+  min-width:46px;min-height:46px;display:flex;align-items:center;justify-content:center;
+}
+.tbtn:active{transform:scale(.94)}
+.pill{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:6px;
+  background:rgba(255,255,255,.14);color:#fff;border-radius:14px;
+  padding:10px 8px;font-weight:800;font-size:15px;min-height:46px;
+}
+.pill .sc{color:var(--accent2)}
+.hide{display:none !important}
+
+/* ---------- menu ---------- */
+.hero{text-align:center;color:#fff;padding:14px 6px 6px}
+.hero h1{
+  margin:0;font-size:30px;letter-spacing:.5px;
+  background:linear-gradient(90deg,#ffd166,#ff8a3d,#ff5d73,#9b6bff,#4d8bff);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.hero p{margin:6px 0 0;opacity:.8;font-size:14px}
+.wordstrip{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:14px 0 6px}
+.wchip{
+  background:rgba(255,255,255,.13);color:#fff;border-radius:999px;
+  padding:6px 11px;font-size:13px;font-weight:700;border:none;cursor:pointer;
+}
+.wchip:active{transform:scale(.93);background:rgba(255,255,255,.3)}
+
+.grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:14px}
+@media(min-width:520px){.grid{grid-template-columns:1fr 1fr}}
+.lvl{
+  display:flex;align-items:center;gap:12px;background:var(--card);
+  border-radius:18px;padding:13px 14px;border:none;text-align:left;
+  cursor:pointer;box-shadow:var(--shadow);width:100%;
+}
+.lvl:active{transform:translateY(3px);box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.lvl .ic{
+  font-size:26px;width:50px;height:50px;flex:0 0 50px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;background:#f0f2fa;
+}
+.lvl .tx{flex:1;min-width:0;display:block}
+.lvl .tt{display:block;font-weight:800;font-size:15px;line-height:1.25}
+.lvl .ss{display:block;font-size:12px;color:var(--muted);margin-top:3px;line-height:1.3}
+.lvl .st{font-size:20px;flex:0 0 auto}
+.lvl.done{background:#e9fbf4}
+.lvl.done .ic{background:#c9f3e2}
+
+/* ---------- play area ---------- */
+.card{
+  background:var(--card);border-radius:22px;padding:18px 16px;
+  box-shadow:0 10px 30px rgba(0,0,0,.28);margin-top:10px;
+}
+.qhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.qnum{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:1px}
+.bar{height:8px;background:#eceffa;border-radius:99px;overflow:hidden;margin:8px 0 16px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));width:0;transition:width .35s}
+.prompt{font-size:17px;font-weight:700;text-align:center;line-height:1.45;margin:4px 0 14px}
+.sub{font-size:13px;color:var(--muted);text-align:center;margin:-6px 0 14px}
+
+.playrow{display:flex;gap:10px;justify-content:center;margin:6px 0 16px;flex-wrap:wrap}
+.pbtn{
+  border:none;border-radius:999px;padding:14px 22px;font-size:16px;font-weight:800;
+  background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;cursor:pointer;
+  box-shadow:0 5px 0 rgba(0,0,0,.2);min-height:52px;
+}
+.pbtn.slow{background:linear-gradient(135deg,#5ad1c0,#2fa3a3);font-size:14px;padding:14px 18px}
+.pbtn:active{transform:translateY(4px);box-shadow:none}
+.pbtn.big{font-size:22px;padding:20px 34px}
+.speaking{animation:pulse .7s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{
+  border:3px solid #e7eaf5;background:#fbfcff;border-radius:18px;padding:14px 8px;
+  cursor:pointer;font-size:44px;line-height:1;transition:transform .12s;min-height:92px;
+  display:flex;align-items:center;justify-content:center;
+}
+.opt .lb{display:block;font-size:13px;font-weight:700;color:var(--ink);margin-top:6px}
+.opt:active{transform:scale(.95)}
+.opt.right{border-color:var(--good);background:#e7fbf3}
+.opt.wrong{border-color:var(--bad);background:#ffeef1;animation:shake .4s}
+.opts.text{grid-template-columns:1fr}
+.opts.text .opt{font-size:16px;font-weight:700;min-height:auto;padding:15px 14px;text-align:left;justify-content:flex-start}
+
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+
+.inp{
+  width:100%;border:3px solid #e7eaf5;border-radius:16px;padding:15px 14px;
+  font-size:19px;font-weight:700;text-align:center;outline:none;font-family:inherit;
+  background:#fbfcff;color:var(--ink);
+}
+.inp:focus{border-color:var(--blue)}
+.inp.big{text-align:left;font-size:16px;min-height:110px;line-height:1.5}
+.inp.right{border-color:var(--good);background:#e7fbf3}
+.inp.wrong{border-color:var(--bad);background:#ffeef1;animation:shake .4s}
+
+.cta{
+  width:100%;border:none;border-radius:16px;padding:16px;font-size:17px;font-weight:800;
+  background:linear-gradient(135deg,var(--accent),#ff5d73);color:#fff;cursor:pointer;
+  box-shadow:0 5px 0 rgba(0,0,0,.2);margin-top:12px;min-height:54px;
+}
+.cta:active{transform:translateY(4px);box-shadow:none}
+.cta.g{background:linear-gradient(135deg,#2fd08a,#12a06a)}
+.cta.r{background:linear-gradient(135deg,#ff7a8a,#e84a5f)}
+.cta.ghost{background:#eef1fa;color:var(--ink);box-shadow:0 5px 0 #d7dcee}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.fb{margin-top:12px;border-radius:14px;padding:12px;font-weight:800;text-align:center;font-size:15px}
+.fb.ok{background:#e7fbf3;color:#0e8a5f}
+.fb.no{background:#ffeef1;color:#c02c46}
+.fb .ans{display:block;font-weight:800;margin-top:6px;font-size:16px;color:var(--ink)}
+
+/* word ordering */
+.bank,.line{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.line{
+  min-height:64px;border:3px dashed #d9deef;border-radius:16px;padding:10px;
+  background:#fbfcff;align-content:flex-start;margin-bottom:12px;
+}
+.tok{
+  border:none;background:#eef1fa;border-radius:12px;padding:11px 13px;
+  font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 #d7dcee;color:var(--ink);
+}
+.tok:active{transform:translateY(2px);box-shadow:none}
+.tok.in{background:linear-gradient(135deg,var(--blue),var(--purple));color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+
+/* story */
+.story{
+  background:#fffdf5;border:2px solid #ffe8b8;border-radius:16px;padding:14px;
+  font-size:15px;line-height:1.7;max-height:44vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+}
+.story h3{margin:0 0 8px;font-size:17px;text-align:center}
+.story b{color:#c2570e}
+.model{
+  background:#f2f6ff;border-left:5px solid var(--blue);border-radius:12px;
+  padding:12px 14px;font-size:16px;font-weight:700;line-height:1.5;margin-top:12px;
+}
+.model small{display:block;font-weight:700;color:var(--muted);font-size:11px;letter-spacing:1px;margin-bottom:4px}
+
+/* results */
+.result{text-align:center;color:#fff;padding:26px 10px}
+.result .em{font-size:76px;line-height:1;animation:pop .5s}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+.result h2{margin:12px 0 4px;font-size:26px}
+.result p{opacity:.85;margin:0 0 6px}
+.bigscore{font-size:52px;font-weight:900;color:var(--accent2);margin:10px 0}
+.stars{font-size:34px;letter-spacing:4px}
+.brk{background:rgba(255,255,255,.1);border-radius:16px;padding:12px;margin:14px 0;text-align:left}
+.brk div{display:flex;justify-content:space-between;font-size:13px;padding:5px 4px;color:#fff;border-bottom:1px solid rgba(255,255,255,.1)}
+.brk div:last-child{border:none}
+
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:99}
+.cf{position:absolute;width:10px;height:16px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.1}}
+.toast{
+  position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:98;
+  background:rgba(0,0,0,.82);color:#fff;padding:12px 20px;border-radius:99px;
+  font-weight:800;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;
+}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div class="topbar" id="topbar">
+    <button class="tbtn" id="homeBtn" title="Home">🏠</button>
+    <div class="pill"><span id="pillTitle">Busy Students</span> <span class="sc">⭐ <b id="scoreVal">0</b></span></div>
+    <button class="tbtn" id="repeatBtn" title="Repeat audio">🔁</button>
+  </div>
+  <div id="screen"></div>
+</div>
+<div id="confetti"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   ==========  REPLACE EVERYTHING IN THIS DATA BLOCK  ==========
+   This is the ONLY part you edit for a new lesson.
+   Everything below the "ENGINE" banner works unchanged.
+
+   Keep the same variable names and shapes:
+     WORDS[]   one entry per target word  {w, e, family, s4}
+     FILL[]    stage 3, index-aligned to WORDS   {s, a}
+     DICT[]    stage 5, index-aligned to WORDS   "sentence"
+     ORDER[]   stage 6, index-aligned to WORDS   "sentence with no punctuation"
+     SPEAK[]   stage 7, index-aligned to WORDS   {q, a}
+     STORY[]   paragraphs, <b> around every target word
+     STORYQ[]  stage 8, exactly 10 items         {q, o[4], a}
+   All arrays except STORY must have the SAME length as WORDS.
+   ============================================================ */
+const WORDS = [
+  {w:"wash my hair",      e:"🧴", family:"wash / washes / washed / washing",   s4:"He is washing his hair with a lot of shampoo."},
+  {w:"take a shower",     e:"🚿", family:"take / takes / took / taking",       s4:"She takes a shower every morning before school."},
+  {w:"floss my teeth",    e:"🦷", family:"floss / flosses / flossed / flossing",s4:"The boy is flossing his teeth in the bathroom."},
+  {w:"check my calendar", e:"📅", family:"check / checks / checked / checking", s4:"She is looking at the violin lesson on Thursday."},
+  {w:"pack my schoolbag", e:"🎒", family:"pack / packs / packed / packing",    s4:"He puts his books and pens into his bag."},
+  {w:"iron my clothes",   e:"👕", family:"iron / irons / ironed / ironing",    s4:"My mother is ironing a pink shirt for me."},
+  {w:"slowly",            e:"🐢", family:"slow → slowly",                      s4:"The old animal is moving very slowly."},
+  {w:"quickly",           e:"⚡", family:"quick → quickly",                    s4:"He finished the whole test very quickly."},
+  {w:"carefully",         e:"🔍", family:"careful → carefully",                s4:"She is reading every word very carefully."},
+  {w:"carelessly",        e:"💥", family:"careless → carelessly",              s4:"He broke the glass because he worked carelessly."},
+  {w:"quietly",           e:"🤫", family:"quiet → quietly",                    s4:"They are talking quietly in the library."},
+  {w:"loudly",            e:"📢", family:"loud → loudly",                      s4:"The teacher is calling the students loudly."}
+];
+
+// Stage 3 — listen and fill the blank (word-formation focus)
+const FILL = [
+  {s:"My sister ___ her hair every evening before bed.",      a:"washes"},
+  {s:"He always ___ a shower after his football match.",      a:"takes"},
+  {s:"She is ___ her teeth in front of the mirror now.",      a:"flossing"},
+  {s:"Nam ___ his calendar every Sunday morning.",            a:"checks"},
+  {s:"I ___ my schoolbag before I went to bed last night.",   a:"packed"},
+  {s:"My mother is ___ my school shirt right now.",           a:"ironing"},
+  {s:"Nam is slow. He runs very ___ .",                       a:"slowly"},
+  {s:"Mai is quick. She eats her breakfast very ___ .",       a:"quickly"},
+  {s:"Ted is careful. He writes his homework very ___ .",     a:"carefully"},
+  {s:"Ben is careless. He does his exercises ___ .",          a:"carelessly"},
+  {s:"The library is quiet. Everyone must talk ___ .",        a:"quietly"},
+  {s:"My baby brother is loud. He always cries ___ .",        a:"loudly"}
+];
+
+// Stage 5 — full-sentence dictation (frequency adverbs + unit patterns)
+const DICT = [
+  "I always wash my hair before I go to bed.",
+  "I usually take a shower after school.",
+  "I often floss my teeth before I go to bed.",
+  "I sometimes check my calendar in the evening.",
+  "I never forget to pack my schoolbag.",
+  "I rarely iron my clothes in the morning.",
+  "He is walking slowly because his bag is heavy.",
+  "She always eats her breakfast quickly.",
+  "Ted is writing all the answers very carefully.",
+  "That boy is doing his homework carelessly.",
+  "The girl is talking quietly in the library.",
+  "My friend is singing loudly on the school bus."
+];
+
+// Stage 6 — arrange the words (no punctuation)
+const ORDER = [
+  "My brother washes his hair every single evening",
+  "She usually takes a shower before breakfast",
+  "Do you floss your teeth every day",
+  "Nam checks his calendar on Sunday morning",
+  "I always pack my schoolbag after dinner",
+  "My mother irons my clothes on Saturday",
+  "The old man is walking very slowly",
+  "Please finish your lunch a bit quickly",
+  "Jan is reading the new letter very carefully",
+  "He carelessly threw his books on the floor",
+  "The students are working quietly in class",
+  "Our teacher is speaking loudly to everyone"
+];
+
+// Stage 7 — speaking practice
+const SPEAK = [
+  {q:"Do you wash your hair before you go to bed?",        a:"Yes, I always wash my hair before I go to bed, because I like to feel clean."},
+  {q:"When do you take a shower?",                         a:"I usually take a shower in the evening, after I finish all my homework."},
+  {q:"Do you floss your teeth every day?",                 a:"No, I rarely floss my teeth, but I always brush them twice a day."},
+  {q:"How often do you check your calendar?",              a:"I sometimes check my calendar in the evening to see my lessons for tomorrow."},
+  {q:"When do you pack your schoolbag?",                   a:"I always pack my schoolbag before bed, so I never forget my books."},
+  {q:"Who irons the clothes in your family?",              a:"My mother usually irons the clothes, but sometimes I iron my own school shirt."},
+  {q:"How do you walk when you are very tired?",           a:"When I am tired, I walk very slowly and I do not talk much."},
+  {q:"How do you eat your favourite food?",                a:"I eat my favourite food quite quickly, because it is delicious and I am hungry."},
+  {q:"Do you write carefully in English?",                 a:"Yes, I write carefully in English, because I do not want to make spelling mistakes."},
+  {q:"What happens when you do your homework carelessly?", a:"When I work carelessly, I make a lot of mistakes and my teacher is not happy."},
+  {q:"Where do you have to talk quietly?",                 a:"I have to talk quietly in the library, because other students are reading there."},
+  {q:"Who in your class talks loudly?",                    a:"My friend Minh talks loudly in every break time, and everybody can hear him."}
+];
+
+// Stage 8 — story + comprehension
+const STORY_TITLE = "A Busy Evening";
+const STORY = [
+"Ted and Jan are busy students at Green Hill School. Every evening they have a lot of things to do before they go to bed. Ted does everything <b>quickly</b>, but his sister Jan does everything <b>slowly</b>.",
+"At six o'clock Ted <b>takes a shower</b> and <b>washes his hair</b>. He always <b>washes his hair</b> before he goes to bed. Then he <b>flosses his teeth</b> in front of the mirror. He never forgets, because his grandmother tells him to <b>floss his teeth</b> every night.",
+"After dinner Jan <b>checks her calendar</b>. She reads it very <b>carefully</b>, because she has a violin lesson at four o'clock on Thursday. Ted never <b>checks his calendar</b>, so he sometimes forgets his lessons.",
+"Next, the children <b>pack their schoolbags</b>. Jan <b>packs her schoolbag</b> <b>carefully</b> and puts every book in the right place. Ted <b>packs his schoolbag</b> <b>carelessly</b>, and last Monday he came to school with no pencil case.",
+"Their mother <b>irons the clothes</b> in the living room. She <b>irons</b> two school shirts and sings <b>quietly</b> while she works. Their grandmother is sleeping upstairs, so nobody speaks <b>loudly</b> in the house.",
+"At nine o'clock everybody is ready. \"Hurry up, Ted!\" says his mother <b>loudly</b> from the kitchen. Ted runs upstairs <b>quickly</b>, but Jan walks up <b>slowly</b> and <b>quietly</b>, because she is already tired. Ten minutes later, the two busy students are asleep."
+];
+const STORYQ = [
+  {q:"Where do Ted and Jan study?",                     o:["Green Hill School","Blue Lake School","Sunny Park School","Green Valley School"],a:0},
+  {q:"How does Ted do everything?",                     o:["Slowly","Quickly","Very quietly","Carefully"],a:1},
+  {q:"What does Ted do at six o'clock?",                o:["He packs his schoolbag","He irons his clothes","He takes a shower and washes his hair","He checks his calendar"],a:2},
+  {q:"Who tells Ted to floss his teeth every night?",   o:["His mother","His sister Jan","His teacher","His grandmother"],a:3},
+  {q:"When is Jan's violin lesson?",                    o:["At four o'clock on Thursday","At six o'clock on Monday","At nine o'clock on Sunday","At four o'clock on Monday"],a:0},
+  {q:"Why does Ted sometimes forget his lessons?",      o:["He never checks his calendar","He goes to bed too late","He is at the violin lesson","He does not like school"],a:0},
+  {q:"How does Ted pack his schoolbag?",                o:["Carefully","Quietly","Carelessly","Slowly"],a:2},
+  {q:"What happened last Monday?",                      o:["Ted forgot his violin","Ted came to school with no pencil case","Jan lost her calendar","Jan forgot her school shirt"],a:1},
+  {q:"Why does nobody speak loudly in the house?",      o:["The mother is ironing","The grandmother is sleeping","The children are studying","The baby is crying"],a:1},
+  {q:"How does Jan go upstairs at nine o'clock?",       o:["Quickly and loudly","Slowly and quietly","Carelessly and quickly","She does not go upstairs"],a:1}
+];
+
+const LEVELS = [
+  {id:0,ic:"🖼️",tt:"1. Listen &amp; Match",  ss:"Hear a word, tap the right picture"},
+  {id:1,ic:"✍️",tt:"2. Listen &amp; Write",  ss:"Hear a word, type it correctly"},
+  {id:2,ic:"🧩",tt:"3. Listen &amp; Fill",   ss:"Complete the sentence with one word"},
+  {id:3,ic:"👂",tt:"4. Sentence &amp; Picture",ss:"Hear a sentence, tap the picture"},
+  {id:4,ic:"📝",tt:"5. Sentence Dictation", ss:"Write the whole sentence you hear"},
+  {id:5,ic:"🔀",tt:"6. Make a Sentence",    ss:"Put the words in the right order"},
+  {id:6,ic:"🗣️",tt:"7. Speaking Practice",  ss:"Answer, then check the model answer"},
+  {id:7,ic:"📖",tt:"8. Story Time",         ss:"Read the story, answer 10 questions"}
+];
+
+/* ============================================================
+   ==========  ENGINE — do not edit below this line  ==========
+   ============================================================ */
+
+/* ============================================================
+   STATE + HELPERS
+   ============================================================ */
+const S = {level:null, i:0, first:true, score:0, stageScore:0,
+           done:[false,false,false,false,false,false,false,false],
+           stageScores:[0,0,0,0,0,0,0,0], lastAudio:null, order:[],
+           n:10, maxStage:100};
+
+const $ = s=>document.querySelector(s);
+const screen = $("#screen");
+const shuffle = a => a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+const norm = t => t.toLowerCase().replace(/[^a-z0-9' ]/g,"").replace(/\s+/g," ").trim();
+
+/* ---------- sound ---------- */
+let AC=null;
+function ac(){ if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}} if(AC&&AC.state==="suspended")AC.resume(); return AC; }
+function beep(freq,dur,type,vol){
+  const c=ac(); if(!c)return;
+  const o=c.createOscillator(), g=c.createGain();
+  o.type=type||"sine"; o.frequency.value=freq;
+  g.gain.setValueAtTime(vol||.16,c.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,c.currentTime+dur);
+  o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime+dur);
+}
+const sTap  =()=>beep(620,.07,"triangle",.09);
+function sGood(){ [660,880,1174].forEach((f,i)=>setTimeout(()=>beep(f,.18,"triangle",.14),i*85)); }
+function sBad(){ beep(220,.22,"sawtooth",.1); setTimeout(()=>beep(160,.28,"sawtooth",.1),120); }
+function sWin(){ [523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>beep(f,.32,"triangle",.16),i*130)); }
+
+/* ---------- speech ---------- */
+let VOICE=null;
+function pickVoice(){
+  const vs=speechSynthesis.getVoices();
+  VOICE = vs.find(v=>/en-GB/i.test(v.lang)&&/female|zira|hazel|libby|sonia/i.test(v.name))
+       || vs.find(v=>/en-US/i.test(v.lang)&&/female|zira|samantha|aria|jenny/i.test(v.name))
+       || vs.find(v=>/^en[-_]/i.test(v.lang)) || vs[0] || null;
+}
+if("speechSynthesis" in window){ pickVoice(); speechSynthesis.onvoiceschanged=pickVoice; }
+function stopSpeak(){ try{ if("speechSynthesis" in window) speechSynthesis.cancel(); }catch(e){} }
+function speak(text,rate,cb){
+  S.lastAudio={text:text,rate:rate||1};
+  let fired=false;
+  const fire=()=>{ if(fired)return; fired=true; if(cb)cb(); };
+  if(!("speechSynthesis" in window)){ toast("Audio is not available on this device"); setTimeout(fire,700); return; }
+  stopSpeak();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang="en-GB"; u.rate=rate||.95; u.pitch=1.05;
+  if(VOICE)u.voice=VOICE;
+  u.onend=fire; u.onerror=fire;
+  /* Safety net: on a device with no installed voice the utterance never ends and
+     onend never fires, which would strand the student on the speaking level forever.
+     Reveal anyway after a bounded wait — capped so a silent phone costs seconds, not
+     a minute a question. If real speech is still playing, no harm: the text simply
+     appears a little early and `fired` stops onend from firing twice. */
+  const words=text.split(/\s+/).length;
+  setTimeout(fire, Math.min(6000, Math.max(1600, (words*430)/(rate||.95)) + 1000));
+  setTimeout(()=>{ try{ speechSynthesis.speak(u); }catch(e){ fire(); } },60);
+}
+function replay(){ if(S.lastAudio)speak(S.lastAudio.text,S.lastAudio.rate); }
+
+/* ---------- fx ---------- */
+function toast(msg){
+  const t=$("#toast"); t.textContent=msg; t.classList.add("on");
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove("on"),1600);
+}
+function confetti(n){
+  const box=$("#confetti"), cols=["#ffd166","#ff8a3d","#ff5d73","#9b6bff","#4d8bff","#22c58b"];
+  for(let i=0;i<(n||60);i++){
+    const d=document.createElement("div"); d.className="cf";
+    d.style.left=Math.random()*100+"vw"; d.style.top="-20px";
+    d.style.background=cols[i%cols.length];
+    d.style.animationDuration=(1.6+Math.random()*1.6)+"s";
+    d.style.animationDelay=(Math.random()*.5)+"s";
+    box.appendChild(d); setTimeout(()=>d.remove(),4200);
+  }
+}
+function setScore(){ $("#scoreVal").textContent=S.score; }
+function award(){ const p=S.first?10:5; S.score+=p; S.stageScore+=p; setScore(); return p; }
+
+/* ============================================================
+   MENU
+   ============================================================ */
+function goHome(){
+  stopSpeak(); S.level=null; S.lastAudio=null;
+  $("#pillTitle").textContent="Busy Students";
+  $("#repeatBtn").classList.add("hide");
+  const allDone=S.done.every(Boolean);
+  screen.innerHTML=
+   '<div class="hero"><h1>BUSY STUDENTS</h1><p>Unit 5 &bull; Activities &amp; Adverbs</p>'+
+   '<div class="wordstrip">'+WORDS.map((w,i)=>'<button class="wchip" data-w="'+i+'">'+w.e+' '+w.w+'</button>').join("")+'</div>'+
+   '<p style="font-size:12px;opacity:.6;margin-top:8px">Tap a word to hear it</p></div>'+
+   '<div class="grid">'+LEVELS.map(l=>
+     '<button class="lvl'+(S.done[l.id]?' done':'')+'" data-l="'+l.id+'">'+
+     '<span class="ic">'+l.ic+'</span><span class="tx"><span class="tt">'+l.tt+'</span>'+
+     '<span class="ss">'+l.ss+'</span></span><span class="st">'+(S.done[l.id]?'✅':'▶️')+'</span></button>').join("")+
+   '</div>'+
+   (allDone?'<button class="cta g" id="finalBtn" style="margin-top:16px">🏆 See My Final Result</button>':
+            '<div style="text-align:center;color:#fff;opacity:.65;font-size:13px;margin-top:16px">'+
+            S.done.filter(Boolean).length+' / 8 games finished</div>');
+
+  screen.querySelectorAll(".wchip").forEach(b=>b.onclick=()=>{ac();sTap();speak(WORDS[+b.dataset.w].w,.85);});
+  screen.querySelectorAll(".lvl").forEach(b=>b.onclick=()=>{ac();sTap();startLevel(+b.dataset.l);});
+  if($("#finalBtn"))$("#finalBtn").onclick=()=>{sTap();finalScreen();};
+  window.scrollTo(0,0);
+}
+
+/* ============================================================
+   LEVEL ENGINE
+   ============================================================ */
+function startLevel(n){
+  S.level=n; S.i=0; S.first=true; S.stageScore=0;
+  $("#pillTitle").textContent="Level "+(n+1);
+  $("#repeatBtn").classList.remove("hide");
+  buildOrder(n);
+  renderQ();
+}
+function levelLen(n){ return n===7 ? STORYQ.length : WORDS.length; }
+function levelMax(n){ return levelLen(n)*10; }
+function buildOrder(n){
+  const len = levelLen(n);
+  S.n = len; S.maxStage = len*10;
+  S.order = shuffle([...Array(len).keys()]);
+}
+function head(sub){
+  const pct=(S.i/S.n)*100;
+  return '<div class="qhead"><span class="qnum">QUESTION '+(S.i+1)+' / '+S.n+'</span>'+
+         '<span class="qnum">⭐ '+S.stageScore+'</span></div>'+
+         '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
+         (sub?'<div class="sub">'+sub+'</div>':'');
+}
+function next(){
+  S.i++; S.first=true;
+  if(S.i>=S.n){ stageDone(); } else { renderQ(); }
+}
+function renderQ(){
+  window.scrollTo(0,0);
+  const fns=[q1,q2,q3,q4,q5,q6,q7,q8];
+  fns[S.level]();
+}
+
+/* ---------- helpers for feedback ---------- */
+function fbWrong(el,msg){
+  sBad(); if(el){el.classList.add("wrong"); setTimeout(()=>el.classList.remove("wrong"),450);}
+  S.first=false;
+  const f=$("#fb"); if(f){f.className="fb no"; f.innerHTML=msg||"❌ Not quite — try again!";}
+}
+function fbRight(el,msg){
+  sGood(); confetti(18); if(el)el.classList.add("right");
+  const p=award();
+  const f=$("#fb"); if(f){f.className="fb ok"; f.innerHTML=(msg||"✅ Excellent!")+" +"+p+" points";}
+}
+
+/* ---------- LEVEL 1: listen & match picture ---------- */
+function q1(){
+  const idx=S.order[S.i], word=WORDS[idx];
+  const wrong=shuffle(WORDS.filter((_,i)=>i!==idx)).slice(0,3);
+  const opts=shuffle([word,...wrong]);
+  screen.innerHTML='<div class="card">'+head("Listen to the word and tap the correct picture")+
+    '<div class="playrow"><button class="pbtn big" id="p1">🔊 Play</button>'+
+    '<button class="pbtn slow" id="p1s">🐢 Slow</button></div>'+
+    '<div class="opts" id="opts">'+opts.map((o,i)=>
+      '<button class="opt" data-i="'+i+'"><span>'+o.e+'</span></button>').join("")+'</div>'+
+    '<div id="fb"></div></div>';
+  const say=r=>speak(word.w,r);
+  $("#p1").onclick=()=>{ac();say(.9);}; $("#p1s").onclick=()=>{ac();say(.55);};
+  setTimeout(()=>say(.9),350);
+  screen.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    ac(); const o=opts[+b.dataset.i];
+    if(o.w===word.w){
+      b.innerHTML='<span>'+o.e+'<span class="lb">'+o.w+'</span></span>';
+      fbRight(b,"✅ Yes! <b>"+word.w+"</b>");
+      screen.querySelectorAll(".opt").forEach(x=>x.onclick=null);
+      setTimeout(next,1200);
+    } else fbWrong(b,"❌ That is <b>"+o.w+"</b>. Listen again!");
+  });
+}
+
+/* ---------- LEVEL 2: listen & write the word ---------- */
+function q2(){
+  const idx=S.order[S.i], word=WORDS[idx];
+  screen.innerHTML='<div class="card">'+head("Listen carefully and type the word")+
+    '<div class="playrow"><button class="pbtn big" id="p1">🔊 Play</button>'+
+    '<button class="pbtn slow" id="p1s">🐢 Slow</button></div>'+
+    '<div style="text-align:center;font-size:56px;margin-bottom:10px">'+word.e+'</div>'+
+    '<input class="inp" id="ans" placeholder="type here..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">'+
+    '<button class="cta" id="ck">Check ✔</button><div id="fb"></div></div>';
+  const say=r=>speak(word.w,r);
+  $("#p1").onclick=()=>{ac();say(.9);}; $("#p1s").onclick=()=>{ac();say(.5);};
+  setTimeout(()=>say(.9),350);
+  const inp=$("#ans");
+  const check=()=>{
+    ac();
+    if(norm(inp.value)===norm(word.w)){
+      inp.classList.add("right"); inp.disabled=true;
+      fbRight(inp,"✅ Perfect spelling!"); setTimeout(next,1200);
+    } else {
+      fbWrong(inp,"❌ Not correct. Listen again and try once more.");
+      inp.value=""; inp.focus();
+    }
+  };
+  $("#ck").onclick=check;
+  inp.addEventListener("keydown",e=>{ if(e.key==="Enter")check(); });
+}
+
+/* ---------- LEVEL 3: listen & fill the blank ---------- */
+function q3(){
+  const idx=S.order[S.i], it=FILL[idx];
+  const full=it.s.replace("___",it.a);
+  screen.innerHTML='<div class="card">'+head("Listen and write the missing word")+
+    '<div class="playrow"><button class="pbtn big" id="p1">🔊 Play sentence</button>'+
+    '<button class="pbtn slow" id="p1s">🐢 Slow</button></div>'+
+    '<div class="prompt">'+it.s.replace("___",'<span style="color:#ff5d73">_______</span>')+'</div>'+
+    '<input class="inp" id="ans" placeholder="the missing word..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">'+
+    '<button class="cta" id="ck">Check ✔</button><div id="fb"></div></div>';
+  const say=r=>speak(full,r);
+  $("#p1").onclick=()=>{ac();say(.9);}; $("#p1s").onclick=()=>{ac();say(.55);};
+  setTimeout(()=>say(.9),350);
+  const inp=$("#ans");
+  const check=()=>{
+    ac();
+    if(norm(inp.value)===norm(it.a)){
+      inp.classList.add("right"); inp.disabled=true;
+      fbRight(inp,"✅ Great! <b>"+it.a+"</b>"); setTimeout(next,1300);
+    } else { fbWrong(inp,"❌ Try again — listen once more."); inp.value=""; inp.focus(); }
+  };
+  $("#ck").onclick=check;
+  inp.addEventListener("keydown",e=>{ if(e.key==="Enter")check(); });
+}
+
+/* ---------- LEVEL 4: sentence -> choose picture ---------- */
+function q4(){
+  const idx=S.order[S.i], word=WORDS[idx];
+  const wrong=shuffle(WORDS.filter((_,i)=>i!==idx)).slice(0,3);
+  const opts=shuffle([word,...wrong]);
+  screen.innerHTML='<div class="card">'+head("Listen to the sentence and tap the picture")+
+    '<div class="playrow"><button class="pbtn big" id="p1">🔊 Play</button>'+
+    '<button class="pbtn slow" id="p1s">🐢 Slow</button></div>'+
+    '<div class="opts" id="opts">'+opts.map((o,i)=>
+      '<button class="opt" data-i="'+i+'"><span>'+o.e+'</span></button>').join("")+'</div>'+
+    '<div id="fb"></div></div>';
+  const say=r=>speak(word.s4,r);
+  $("#p1").onclick=()=>{ac();say(.9);}; $("#p1s").onclick=()=>{ac();say(.55);};
+  setTimeout(()=>say(.9),350);
+  screen.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    ac(); const o=opts[+b.dataset.i];
+    if(o.w===word.w){
+      fbRight(b,"✅ Right! <span class='ans'>"+word.s4+"</span>");
+      screen.querySelectorAll(".opt").forEach(x=>x.onclick=null);
+      setTimeout(next,1800);
+    } else fbWrong(b,"❌ Listen again carefully!");
+  });
+}
+
+/* ---------- LEVEL 5: full sentence dictation ---------- */
+function q5(){
+  const idx=S.order[S.i], sent=DICT[idx];
+  screen.innerHTML='<div class="card">'+head("Listen and write the WHOLE sentence")+
+    '<div class="playrow"><button class="pbtn big" id="p1">🔊 Play</button>'+
+    '<button class="pbtn slow" id="p1s">🐢 Slow</button></div>'+
+    '<textarea class="inp big" id="ans" placeholder="Write the full sentence here..." autocapitalize="sentences" autocorrect="off" spellcheck="false"></textarea>'+
+    '<button class="cta" id="ck">Check ✔</button>'+
+    '<button class="cta ghost" id="hint">💡 Show first two words</button><div id="fb"></div></div>';
+  const say=r=>speak(sent,r);
+  $("#p1").onclick=()=>{ac();say(.85);}; $("#p1s").onclick=()=>{ac();say(.5);};
+  setTimeout(()=>say(.85),350);
+  const inp=$("#ans");
+  $("#hint").onclick=()=>{ ac(); S.first=false;
+    $("#fb").className="fb no"; $("#fb").innerHTML="💡 It starts with: <b>"+sent.split(" ").slice(0,2).join(" ")+" ...</b>"; };
+  const check=()=>{
+    ac();
+    if(norm(inp.value)===norm(sent)){
+      inp.classList.add("right"); inp.disabled=true;
+      fbRight(inp,"✅ Word perfect!"); setTimeout(next,1300);
+    } else {
+      const gw=norm(inp.value).split(" "), tw=norm(sent).split(" ");
+      let ok=0; tw.forEach((w,i)=>{ if(gw[i]===w)ok++; });
+      fbWrong(inp,"❌ "+ok+" / "+tw.length+" words correct. Listen again and fix it!");
+      inp.focus();
+    }
+  };
+  $("#ck").onclick=check;
+}
+
+/* ---------- LEVEL 6: word ordering ---------- */
+function q6(){
+  const idx=S.order[S.i], sent=ORDER[idx], words=sent.split(" ");
+  let bank=shuffle(words.map((w,i)=>({w:w,id:i}))), line=[];
+  screen.innerHTML='<div class="card">'+head("Tap the words in the correct order")+
+    '<div class="line" id="line"></div><div class="bank" id="bank"></div>'+
+    '<div class="playrow" style="margin-top:14px"><button class="pbtn slow" id="p1">🔊 Hear the sentence</button></div>'+
+    '<button class="cta" id="ck">Check ✔</button>'+
+    '<button class="cta ghost" id="cl">↺ Clear</button><div id="fb"></div></div>';
+  S.lastAudio={text:sent,rate:.85};
+  function draw(){
+    $("#line").innerHTML=line.map((t,i)=>'<button class="tok in" data-l="'+i+'">'+t.w+'</button>').join("");
+    $("#bank").innerHTML=bank.map((t,i)=>'<button class="tok" data-b="'+i+'">'+t.w+'</button>').join("");
+    $("#line").querySelectorAll(".tok").forEach(b=>b.onclick=()=>{ac();sTap();bank.push(line.splice(+b.dataset.l,1)[0]);draw();});
+    $("#bank").querySelectorAll(".tok").forEach(b=>b.onclick=()=>{ac();sTap();line.push(bank.splice(+b.dataset.b,1)[0]);draw();});
+  }
+  draw();
+  $("#p1").onclick=()=>{ac();speak(sent,.8);};
+  $("#cl").onclick=()=>{ac();sTap();bank=shuffle(bank.concat(line));line=[];draw();};
+  $("#ck").onclick=()=>{
+    ac();
+    if(line.length!==words.length){ fbWrong(null,"❌ Use <b>all</b> the words first!"); return; }
+    if(line.map(t=>t.w).join(" ")===sent){
+      fbRight(null,"✅ Perfect sentence!"); speak(sent,.85);
+      $("#ck").disabled=true; setTimeout(next,2000);
+    } else fbWrong(null,"❌ Wrong order. Listen and try again!");
+  };
+}
+
+/* ---------- LEVEL 7: speaking practice ---------- */
+function q7(){
+  const idx=S.order[S.i], it=SPEAK[idx], word=WORDS[idx];
+  screen.innerHTML='<div class="card">'+head("Listen, then say YOUR answer out loud")+
+    '<div style="text-align:center;font-size:50px">'+word.e+'</div>'+
+    '<div class="prompt">'+it.q+'</div>'+
+    '<div class="playrow"><button class="pbtn" id="p1">🔊 Hear question</button></div>'+
+    '<div id="stage1"><div style="text-align:center;color:#6b7391;font-size:14px;margin:14px 0">'+
+    '🗣️ Speak your answer now, then tap below.</div>'+
+    '<button class="cta g" id="model">👂 Listen to the model answer</button></div>'+
+    '<div id="stage2" class="hide"></div><div id="fb"></div></div>';
+  $("#p1").onclick=()=>{ac();speak(it.q,.9);};
+  setTimeout(()=>speak(it.q,.9),350);
+  $("#model").onclick=()=>{
+    ac(); const b=$("#model"); b.classList.add("speaking"); b.textContent="🔊 Listening...";
+    speak(it.a,.85,()=>{
+      /* the student may have pressed home while the answer was playing */
+      if(!document.body.contains(b) || !$("#stage2")) return;
+      b.classList.remove("speaking");
+      $("#stage1").classList.add("hide");
+      $("#stage2").classList.remove("hide");
+      $("#stage2").innerHTML='<div class="model"><small>MODEL ANSWER</small>'+it.a+'</div>'+
+        '<div class="playrow" style="margin-top:12px"><button class="pbtn slow" id="rep">🔁 Repeat it</button></div>'+
+        '<div style="text-align:center;font-size:14px;color:#6b7391;margin:6px 0 4px">Was your answer good?</div>'+
+        '<div class="row2"><button class="cta g" id="yes">✅ Correct</button>'+
+        '<button class="cta r" id="no">❌ Try again</button></div>';
+      $("#rep").onclick=()=>{ac();speak(it.a,.75);};
+      $("#yes").onclick=()=>{ac();fbRight(null,"✅ Well done!");setTimeout(next,1200);};
+      $("#no").onclick=()=>{ac();fbWrong(null,"🔁 No problem — say it once more!");
+        setTimeout(()=>{ $("#stage2").classList.add("hide"); $("#stage1").classList.remove("hide");
+          const m=$("#model"); m.textContent="👂 Listen to the model answer"; speak(it.q,.9); },900);};
+    });
+  };
+}
+
+/* ---------- LEVEL 8: story + comprehension ---------- */
+let storyRead=false;
+function q8(){
+  if(!storyRead){ showStory(); return; }
+  const idx=S.order[S.i], it=STORYQ[idx];
+  const opts=it.o.map((t,i)=>({t:t,ok:i===it.a}));
+  const mixed=shuffle(opts);
+  screen.innerHTML='<div class="card">'+head("Answer the question about the story")+
+    '<div class="prompt">'+it.q+'</div>'+
+    '<div class="playrow"><button class="pbtn slow" id="p1">🔊 Hear question</button>'+
+    '<button class="pbtn slow" id="rs">📖 Read story</button></div>'+
+    '<div class="opts text" id="opts">'+mixed.map((o,i)=>
+      '<button class="opt" data-i="'+i+'">'+String.fromCharCode(65+i)+'. '+o.t+'</button>').join("")+'</div>'+
+    '<div id="fb"></div></div>';
+  S.lastAudio={text:it.q,rate:.9};
+  $("#p1").onclick=()=>{ac();speak(it.q,.9);};
+  $("#rs").onclick=()=>{ac();sTap();showStory(true);};
+  screen.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    ac(); const o=mixed[+b.dataset.i];
+    if(o.ok){ fbRight(b,"✅ Correct!"); screen.querySelectorAll(".opt").forEach(x=>x.onclick=null); setTimeout(next,1200); }
+    else fbWrong(b,"❌ Read the story again and try once more!");
+  });
+}
+function showStory(back){
+  screen.innerHTML='<div class="card">'+
+    '<div class="story"><h3>📖 '+STORY_TITLE+'</h3>'+STORY.map(p=>'<p>'+p+'</p>').join("")+'</div>'+
+    '<div class="playrow" style="margin-top:12px"><button class="pbtn slow" id="rd">🔊 Read to me</button>'+
+    '<button class="pbtn slow" id="st">⏹ Stop</button></div>'+
+    '<button class="cta" id="go">'+(back?"↩ Back to the question":"I have read it — Start the questions ▶")+'</button></div>';
+  const plain=STORY.join(" ").replace(/<[^>]+>/g,"");
+  S.lastAudio={text:plain,rate:.85};
+  $("#rd").onclick=()=>{ac();speak(plain,.85);};
+  $("#st").onclick=()=>{stopSpeak();};
+  $("#go").onclick=()=>{ ac(); sTap(); stopSpeak(); storyRead=true; q8(); };
+  window.scrollTo(0,0);
+}
+
+/* ============================================================
+   STAGE DONE / FINAL
+   ============================================================ */
+function stageDone(){
+  S.done[S.level]=true; S.stageScores[S.level]=S.stageScore;
+  sWin(); confetti(90);
+  const pct=Math.round(S.stageScore/S.maxStage*100);
+  const stars = pct>=90?"⭐⭐⭐" : pct>=70?"⭐⭐" : "⭐";
+  const allDone=S.done.every(Boolean);
+  const emj = pct>=90?"🏆":pct>=70?"🎉":"👍";
+  $("#repeatBtn").classList.add("hide");
+  screen.innerHTML='<div class="result"><div class="em">'+emj+'</div>'+
+    '<h2>Level '+(S.level+1)+' complete!</h2>'+
+    '<div class="stars">'+stars+'</div>'+
+    '<div class="bigscore">'+S.stageScore+' / '+S.maxStage+'</div>'+
+    '<p>Total score: '+S.score+'</p>'+
+    '<div style="margin-top:18px">'+
+    (allDone?'<button class="cta g" id="fin">🏆 See my final result</button>':
+             '<button class="cta" id="nx">▶ Next level</button>')+
+    '<button class="cta ghost" id="hm">🏠 Back to menu</button>'+
+    '<button class="cta ghost" id="rt">🔁 Play this level again</button></div></div>';
+  $("#hm").onclick=()=>{sTap();goHome();};
+  $("#rt").onclick=()=>{sTap();S.score-=S.stageScore;setScore();startLevel(S.level);};
+  if($("#nx"))$("#nx").onclick=()=>{ sTap();
+    let n=S.done.findIndex(d=>!d); if(n<0)n=(S.level+1)%8; startLevel(n); };
+  if($("#fin"))$("#fin").onclick=()=>{sTap();finalScreen();};
+  window.scrollTo(0,0);
+}
+
+function finalScreen(){
+  sWin(); confetti(200);
+  setTimeout(()=>confetti(150),900); setTimeout(()=>confetti(150),1800);
+  const total=S.score, max=LEVELS.reduce((s,l)=>s+levelMax(l.id),0), pct=Math.round(total/max*100);
+  const stars = pct>=90?"⭐⭐⭐⭐⭐" : pct>=80?"⭐⭐⭐⭐" : pct>=65?"⭐⭐⭐" : pct>=50?"⭐⭐" : "⭐";
+  const title = pct>=90?"WORD MASTER!" : pct>=75?"EXCELLENT WORK!" : pct>=60?"GREAT JOB!" : "GOOD EFFORT!";
+  $("#repeatBtn").classList.add("hide");
+  screen.innerHTML='<div class="result"><div class="em">🏆</div>'+
+    '<h2>'+title+'</h2><p>You finished all 8 levels</p>'+
+    '<div class="stars">'+stars+'</div>'+
+    '<div class="bigscore">'+total+'<span style="font-size:22px;opacity:.7"> / '+max+'</span></div>'+
+    '<p>'+pct+'% — you have learned '+WORDS.length+' new words and phrases!</p>'+
+    '<div class="brk">'+LEVELS.map(l=>'<div><span>'+l.tt.replace(/&amp;/g,"&")+'</span><span>'+S.stageScores[l.id]+'/'+levelMax(l.id)+'</span></div>').join("")+'</div>'+
+    '<button class="cta g" id="again">🔄 Play everything again</button>'+
+    '<button class="cta ghost" id="hm">🏠 Back to menu</button></div>';
+  $("#hm").onclick=()=>{sTap();goHome();};
+  $("#again").onclick=()=>{ sTap(); S.score=0; S.stageScores=[0,0,0,0,0,0,0,0];
+    S.done=[false,false,false,false,false,false,false,false]; storyRead=false; setScore(); goHome(); };
+  window.scrollTo(0,0);
+}
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+$("#homeBtn").onclick=()=>{ ac(); sTap(); stopSpeak(); goHome(); };
+$("#repeatBtn").onclick=()=>{ ac(); replay(); };
+document.addEventListener("click",()=>ac(),{once:true});
+document.addEventListener("touchstart",()=>ac(),{once:true});
+window.addEventListener("beforeunload",stopSpeak);
+goHome();
+</script>
+</body>
+</html>
